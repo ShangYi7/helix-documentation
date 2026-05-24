@@ -26,26 +26,15 @@
 
 ---
 
-### 步驟 2：在全域翻譯字典中加入 UI 文字
-我們的自訂模板和腳本已經高度解耦，所有的 UI 靜態文字都儲存在「翻譯字典」中。你只需要在以下三個位置，為你的語言代碼（Locale Key，如 `ja`）新增對應的字串資源：
+### 步驟 2：在全域翻譯字典中加入 UI 文字（非必須，僅當有特殊 UI 文字時）
+我們的自訂模板和腳本已經高度解耦，**頂部的語言下拉選單已經升級為 100% 全自動動態渲染**！
+它會直接讀取 `mkdocs.yml` 中的 `extra.alternate` 配置。因此，你**完全不需要修改 `header.html` 模板**！
 
-#### ① 頂部導覽列與主按鈕文字
-打開檔案：[_overrides/partials/header.html](file:///g:/code/Program/web/helix-documentation/_overrides/partials/header.html)  
-在頂部的 `translation_dict` 字典中新增你的語系 Key：
-```html
-{% set translation_dict = {
-  "en": { ... },
-  "zh-TW": { ... },
-  "ja": {
-    "notice_alpha": "你的日文頂部公告內容...",
-    "btn_join_alpha": "你的日文按鈕文字..."
-  }
-} %}
-```
+你只需要在以下兩個位置，為你的語言代碼（Locale Key，如 `ja`）新增對應的靜態 UI 字串資源：
 
-#### ② 頁面反饋按鈕文字
+#### ① 頁面反饋按鈕文字（選填）
 打開檔案：[_overrides/partials/actions.html](file:///g:/code/Program/web/helix-documentation/_overrides/partials/actions.html)  
-在頂部的 `translation_dict` 字典中新增你的語系 Key：
+在頂部的 `translation_dict` 字典中新增你的語系 Key（若無，預設將自動回退顯示英文）：
 ```html
 {% set translation_dict = {
   "en": { ... },
@@ -56,9 +45,9 @@
 } %}
 ```
 
-#### ③ 首次訪問彈窗提示文字 (JS)
+#### ② 首次訪問彈窗提示文字 (JS)（選填）
 打開檔案：[docs/_extra/javascript/extra.js](file:///g:/code/Program/web/helix-documentation/docs/_extra/javascript/extra.js)  
-在彈窗函數內部的 `translations` 對照表中新增你的語系 Key：
+在彈窗函數內部的 `translations` 對照表中新增你的語系 Key（若無，預設將自動回退顯示英文）：
 ```javascript
     const translations = {
       "en": { ... },

@@ -82,27 +82,50 @@ set class = class ~ " md-header--shadow md-header--lifted" %} {% elif
             ".svg" %} {{ t.btn_join_alpha }}</a
           >
         </li>
-        <!-- Language Switchers -->
-        {% set english_url = page.url | replace('zh-TW/', '', 1) %}
-        <li>
-          <a
-            class="download-button language-btn {% if config.theme.language == 'en' %}active-lang{% endif %}"
-            href="/{{ english_url }}"
-            title="Switch to English"
-            hreflang="en"
-          >
-            {% set icon = "material/translate" %} {% include ".icons/" ~ icon ~ ".svg" %} EN
-          </a>
-        </li>
-        <li>
-          <a
-            class="download-button language-btn {% if config.theme.language == 'zh-TW' %}active-lang{% endif %}"
-            href="/zh-TW/{{ english_url }}"
-            title="切換至繁體中文"
-            hreflang="zh-TW"
-          >
-            {% set icon = "material/translate" %} {% include ".icons/" ~ icon ~ ".svg" %} 繁中
-          </a>
+        <!-- Language Dropdown (Supports infinite languages) -->
+        {% set supported_languages = config.extra.alternate %}
+        
+        {% set current_lang = config.theme.language %}
+        {% set clean_url = page.url %}
+        {% if current_lang != 'en' %}
+          {% set prefix = current_lang ~ "/" %}
+          {% set clean_url = page.url | replace(prefix, '', 1) %}
+        {% endif %}
+        
+        <li class="download-button language-dropdown">
+          <span class="lang-current">
+            {% set icon = "material/translate" %} {% include ".icons/" ~ icon ~ ".svg" %}
+            {% set current_lang_name = "English" %}
+            {% for lang in supported_languages %}
+              {% if lang.lang == current_lang %}
+                {% set current_lang_name = lang.name %}
+              {% endif %}
+            {% endfor %}
+            {{ current_lang_name }}
+            <span class="dropdown-arrow">▼</span>
+          </span>
+          <ul class="lang-dropdown-menu">
+            {% for lang in supported_languages %}
+              {% set active_class = "" %}
+              {% if current_lang == lang.lang %}
+                {% set active_class = "active-lang" %}
+              {% endif %}
+              
+              {% set lang_url = "/" ~ lang.lang ~ "/" ~ clean_url %}
+              {% if lang.lang == 'en' %}
+                {% set lang_url = "/" ~ clean_url %}
+              {% endif %}
+              
+              <li>
+                <a class="lang-dropdown-link {{ active_class }}" href="{{ lang_url }}" hreflang="{{ lang.lang }}">
+                  {{ lang.name }}
+                  {% if current_lang == lang.lang %}
+                    <span class="active-dot">●</span>
+                  {% endif %}
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
         </li>
       </ul>
     </div>
