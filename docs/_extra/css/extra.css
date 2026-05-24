@@ -804,3 +804,27 @@ table:not([class]) a {
     line-height: 16px;
   }
 }
+
+/* Language switch buttons */
+.download-button.language-btn {
+  margin-right: 8px;
+  opacity: 0.65;
+  transition: all 0.2s ease;
+  font-weight: 550;
+  background-color: var(--helix-color-gray-dark);
+}
+
+.download-button.language-btn.active-lang {
+  opacity: 1 !important;
+  color: #000 !important;
+  background-color: var(--helix-color-mint) !important;
+}
+
+.download-button.language-btn.active-lang svg {
+  color: #000 !important;
+}
+
+.download-button.language-btn:hover:not(.active-lang) {
+  opacity: 0.95;
+  color: var(--helix-color-mint-hover);
+}

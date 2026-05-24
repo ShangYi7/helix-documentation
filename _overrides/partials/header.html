@@ -82,15 +82,30 @@ set class = class ~ " md-header--shadow md-header--lifted" %} {% elif
             ".svg" %} {{ t.btn_join_alpha }}</a
           >
         </li>
+        <!-- Language Switchers -->
+        {% set english_url = page.url | replace('zh-TW/', '', 1) %}
+        <li>
+          <a
+            class="download-button language-btn {% if config.theme.language == 'en' %}active-lang{% endif %}"
+            href="/{{ english_url }}"
+            title="Switch to English"
+            hreflang="en"
+          >
+            {% set icon = "material/translate" %} {% include ".icons/" ~ icon ~ ".svg" %} EN
+          </a>
+        </li>
+        <li>
+          <a
+            class="download-button language-btn {% if config.theme.language == 'zh-TW' %}active-lang{% endif %}"
+            href="/zh-TW/{{ english_url }}"
+            title="切換至繁體中文"
+            hreflang="zh-TW"
+          >
+            {% set icon = "material/translate" %} {% include ".icons/" ~ icon ~ ".svg" %} 繁中
+          </a>
+        </li>
       </ul>
     </div>
-
-    <!-- Alternate languages selector -->
-    {% if config.extra.alternate %}
-      <div class="md-header__option">
-        {% include "partials/alternate.html" %}
-      </div>
-    {% endif %}
 
     <!-- Button to open search modal -->
     {% if "material/search" in config.plugins %}
