@@ -805,11 +805,21 @@ table:not([class]) a {
   }
 }
 
+/* Defense against header overflow clipping for dropdown */
+.md-header,
+.md-header__inner,
+.md-header-social,
+.md-header-social > ul {
+  overflow: visible !important;
+}
+
 /* Language Dropdown Container */
 .download-button.language-dropdown {
   position: relative;
   overflow: visible !important; /* Allow menu overlay to overflow */
   padding-right: 14px;
+  clip-path: none !important; /* CRITICAL: Disable clip-path clipping so child dropdown menu displays correctly! */
+  border-radius: 5px;
 }
 
 .download-button.language-dropdown:hover {
