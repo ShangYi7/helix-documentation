@@ -1,89 +1,125 @@
-# 🌐 HELIX Documentation - 多語言新增與貢獻指南
+# 🌐 HELIX Documentation - Internationalization (i18n) & Contribution Guide
 
-歡迎加入 HELIX 社群！本專案採用 **mkdocs-static-i18n** 插件的後綴（suffix）方案來實現多語言支援。
-為了讓未來的貢獻者能以最快、最簡單的方式新增其他語言（如簡體中文、日語、西班牙語等），我們設計了「**全域翻譯字典**」架構。
+Welcome to the HELIX developer community! This project uses the **mkdocs-static-i18n** plugin with a **suffix-based (suffix) scheme** to support multiple languages.
 
-你**完全不需要碰觸複雜的 HTML DOM 結構或編寫 JS 渲染邏輯**。只需按照以下 **3 個步驟**，即可為全站新增一種全新語言！
+To make it as quick and simple as possible for future developers and community contributors to add new languages (such as Japanese, Simplified Chinese, Spanish, etc.), we have designed a fully decoupled **Global Translation Dictionary** architecture.
 
----
-
-## 🚀 快速新增語言 3 步驟
-
-### 步驟 1：在 `mkdocs.yml` 中新增語系配置
-打開根目錄下的 `mkdocs.yml`，找到 `plugins` 區段底下的 `i18n` 設定，在 `languages` 列表中新增你要擴充的語系。
-
-**例如，若要新增「日語 (ja)」：**
-```yaml
-        - locale: ja
-          name: 日本語
-          build: true
-          nav_translations:
-            About: 關於的日文譯名
-            Start Here: 從這裡開始的日文譯名
-            Concepts: 核心概念的日文譯名
-            # 在此翻譯側邊欄對應的英文標題...
-```
+You **do not need to write or modify any HTML DOM structures or JS rendering logic**. Simply follow the **3 easy steps** below to add a brand new language to the entire documentation site!
 
 ---
 
-### 步驟 2：在全域翻譯字典中加入 UI 文字（非必須，僅當有特殊 UI 文字時）
-我們的自訂模板和腳本已經高度解耦，**頂部的語言下拉選單已經升級為 100% 全自動動態渲染**！
-它會直接讀取 `mkdocs.yml` 中的 `extra.alternate` 配置。因此，你**完全不需要修改 `header.html` 模板**！
+## 🚀 Quick Start: Add a New Language in 3 Steps
 
-你只需要在以下兩個位置，為你的語言代碼（Locale Key，如 `ja`）新增對應的靜態 UI 字串資源：
+We will use **Japanese (locale key: `ja`)** as an example to guide you through the process:
 
-#### ① 頁面反饋按鈕文字（選填）
-打開檔案：[_overrides/partials/actions.html](file:///g:/code/Program/web/helix-documentation/_overrides/partials/actions.html)  
-在頂部的 `translation_dict` 字典中新增你的語系 Key（若無，預設將自動回退顯示英文）：
+### Step 1: Register the New Language in `mkdocs.yml`
+Open the root `mkdocs.yml` file, find the `plugins` section, locate the `i18n` settings, and add your target language to the list.
+
+**Example: Adding "Japanese (`ja`)"**
+
+1. **Add to `extra.alternate` (Controls the header dropdown menu displays)**:
+   ```yaml
+   extra:
+     alternate:
+       - name: English
+         link: ""
+         lang: en
+       - name: 繁體中文
+         link: zh-TW/
+         lang: zh-TW
+       # 👇 Add your new language here
+       - name: 日本語
+         link: ja/
+         lang: ja
+   ```
+
+2. **Add to `plugins.i18n.languages` (Controls build outputs and sidebar navigation translations)**:
+   ```yaml
+   plugins:
+     - i18n:
+         docs_structure: suffix
+         languages:
+           - locale: en
+             name: English
+             default: true
+             build: true
+           - locale: zh-TW
+             name: 繁體中文
+             build: true
+             nav_translations:
+               About: 關於
+               Start Here: 從這裡開始
+           # 👇 Add your new language configuration here
+           - locale: ja
+             name: 日本語
+             build: true
+             nav_translations:
+               About: について
+               Start Here: ここからスタート
+               Concepts: 概念
+               # Translate other English sidebar navigation titles here...
+   ```
+
+---
+
+### Step 2: Add UI Text Translations (Optional)
+Our custom templates and scripts are highly decoupled. The **header language dropdown menu is 100% dynamic and auto-renders** by directly reading the `extra.alternate` configuration from `mkdocs.yml` — **you do not need to touch the `header.html` template at all**!
+
+If there are some specific non-Markdown static UI texts you wish to localize, you only need to add your language key to the following two files (if omitted, they will safely fallback to English):
+
+#### ① Page Feedback Button Text
+Open the file: [_overrides/partials/actions.html](file:///g:/code/Program/web/helix-documentation/_overrides/partials/actions.html)  
+Add your locale key to the `translation_dict` object at the top:
 ```html
 {% set translation_dict = {
   "en": { ... },
   "zh-TW": { ... },
   "ja": {
-    "btn_feedback": "你的日文反饋按鈕懸停提示文字..."
+    "btn_feedback": "フィードバックを送る"
   }
 } %}
 ```
 
-#### ② 首次訪問彈窗提示文字 (JS)（選填）
-打開檔案：[docs/_extra/javascript/extra.js](file:///g:/code/Program/web/helix-documentation/docs/_extra/javascript/extra.js)  
-在彈窗函數內部的 `translations` 對照表中新增你的語系 Key（若無，預設將自動回退顯示英文）：
+#### ② First-Time Visit Warning Modal (JS)
+Open the file: [docs/_extra/javascript/extra.js](file:///g:/code/Program/web/helix-documentation/docs/_extra/javascript/extra.js)  
+Add your locale key to the `translations` object inside the popup function:
 ```javascript
     const translations = {
       "en": { ... },
       "zh-TW": { ... },
       "ja": {
-        wip: "你的日文彈窗警告訊息...",
-        close: "你的日文關閉按鈕文字..."
+        wip: "このドキュメントはまだ作成中です...",
+        close: "閉じる"
       }
     };
 ```
 
 ---
 
-### 步驟 3：建立對應語系的翻譯 Markdown 文件
-使用 `文件名.<locale>.md` 的後綴命名慣例，在與英文原文相同的目錄下創建翻譯檔案。
+### Step 3: Create and Translate Markdown Files
+We use the `filename.<locale>.md` naming convention. Create your translated files in the **same directory** as the English original files.
 
-**例如，若要翻譯 `install.md` 為日語：**
-1. 在 `docs/getting_started/` 目錄下創建一個新檔案：`install.ja.md`
-2. 將 `install.md` 的內容完整複製過去，並將所有英文內容翻譯為日語。
-3. 確保 frontmatter（如 `title`）也已對應翻譯。
+**Example: Translating `install.md` into Japanese:**
+1. Create a new file in `docs/getting_started/` named: `install.ja.md`
+2. Copy the entire contents of the original `install.md` into `install.ja.md`.
+3. Translate all the English content, including page frontmatter titles, into Japanese.
 
-> 💡 **退回機制（Fallback）說明**：
-> 如果你只翻譯了部分頁面，其餘未翻譯的頁面會**自動且安全地回退顯示英文原文**，不會導致網站編譯失敗，且頂部的語言切換選單依然可以正常運作。
+> 💡 **Graceful Fallback Mechanism**:
+> You do not have to translate all pages at once. 
+> For any pages that have **not yet been translated**, the build system will **automatically and safely display the English original page**. This ensures the site compiles flawlessly and prevents 404 navigation errors, allowing team members to translate pages progressively.
 
 ---
 
-## 🔍 本地測試
+## 🔍 Local Verification
 
-在提交 Pull Request 前，請先在本地進行測試，確保沒有編譯錯誤：
+Before submitting your Pull Request, verify the changes locally to ensure there are no compilation warnings or errors:
 
-1. 安裝多語言套件：
+1. Install multi-language requirements:
    ```bash
    pip install -r requirements.txt
    ```
-2. 啟動 MkDocs 本地服務：
+2. Start the local MkDocs dev server:
    ```bash
    mkdocs serve
    ```
-3. 打開瀏覽器訪問 `http://127.0.0.1:8000/`，在右上角切換至新語系，確認 UI 文字、側邊欄導覽翻譯以及翻譯後的文件顯示均完美符合預期！
+3. Open your browser and navigate to `http://127.0.0.1:8000/`. Hover over the header dropdown menu, switch to your new language, and verify that the UI text, sidebar navigation translations, and translated Markdown documents render perfectly!
